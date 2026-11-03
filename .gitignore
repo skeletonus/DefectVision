@@ -1,0 +1,76 @@
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# =========================
+# IDE
+# =========================
+.idea/
+.vscode/
+*.iml
+
+# =========================
+# Local configuration
+# =========================
+/server_app/configs/local.yaml
+.env
+.env.*
+!.env.example
+
+# =========================
+# Local datasets and experiment data
+# =========================
+/storage/datasets/*
+!/storage/datasets/.gitkeep
+
+/storage/experiments_data/*
+!/storage/experiments_data/.gitkeep
+
+# Production models are allowed in Git
+# /storage/models/ is NOT ignored
+
+# =========================
+# Jupyter notebooks
+# =========================
+.ipynb_checkpoints/
+
+# =========================
+# Android / Gradle
+# =========================
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# =========================
+# Web / Node.js
+# =========================
+node_modules/
+dist/
+.next/
+.nuxt/
+coverage/
+
+# =========================
+# Logs and temporary files
+# =========================
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
