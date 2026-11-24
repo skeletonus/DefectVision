@@ -2,7 +2,7 @@ from PIL import Image
 import asyncio
 from dataclasses import dataclass
 
-from ModelManager import ModelManager
+from managers.ModelManager import ModelManager
 
 @dataclass
 class InferenceTask:
@@ -11,11 +11,16 @@ class InferenceTask:
     future: asyncio.Future
 
 class InferenceScheduler:
-    MAX_REQUESTS = 20
+    def __init__(
+            self, 
+            model_manager: ModelManager,
+            max_requests: int = 20
+        ):
+        self.max_requests = max_requests
 
-    def __init__(self, model_manager: ModelManager):
-        self._queue = asyncio.Queue(maxsize=self.MAX_REQUESTS)
         self.model_manager = model_manager
+        
+        self._queue = asyncio.Queue(maxsize=self.max_requests)
 
     async def add_task(self, category_id: int, image: Image.Image):
         """
@@ -57,6 +62,12 @@ class InferenceScheduler:
                     # записываем результат инференса в future
                     task.future.set_result(result)
 
+            except asyncio.CancelledError as e:
+                # если сервер завершил работу, то возвращаем информацию об этом
+                if not task.future.done():
+                    task.future.cancel()
+                raise
+
             except Exception as e:
                 if not task.future.done():
                     # если произошла ошибка, записываем ее в future
@@ -69,4 +80,17 @@ class InferenceScheduler:
                 finally:
                     # отмечаем задачу как выполненную в очереди
                     self._queue.task_done()
+
+    def cancel_tasks(self):
+        """
+        Закрывает задачи в очереди
+        """
+        while not self._queue.empty():
+            task = self._queue.get_nowait()
+
+            if not task.future.done():
+                task.future.cancel()
+
+            self._queue.task_done()
+            
 

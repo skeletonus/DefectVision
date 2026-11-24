@@ -2,8 +2,8 @@ import time
 from dataclasses import dataclass
 import asyncio
 
-from Models.ModelInterface import ModelInterface
-from DatabaseManager import DatabaseManager
+from models.ModelInterface import ModelInterface
+from managers.DatabaseManager import DatabaseManager
 
 @dataclass
 class ModelInManager:
@@ -12,11 +12,17 @@ class ModelInManager:
     active_count: int = 0
 
 class ModelManager:
-    SLEEP_TIME = 60 * 5
-    WAIT_TIME = 60 * 3
+    def __init__(
+            self, 
+            database_manager: DatabaseManager,
+            sleep_time: int = 60 * 5, 
+            wait_time: int =60 * 3, 
+        ):
+        self.sleep_time = sleep_time
+        self.wait_time = wait_time
 
-    def __init__(self, database_manager: DatabaseManager):
         self.database_manager = database_manager
+
         self.models = {}
 
     async def get_model(self, category_id: int) -> ModelInterface:
@@ -64,7 +70,7 @@ class ModelManager:
             for category_id in list(self.models):
                 model = self.models[category_id]
 
-                if (model.last_used_time < time.time() - self.SLEEP_TIME) and (model.active_count == 0):
+                if (model.last_used_time < time.time() - self.sleep_time) and (model.active_count == 0):
                     del self.models[category_id]
 
-            await asyncio.sleep(self.WAIT_TIME)
+            await asyncio.sleep(self.wait_time)

@@ -1,11 +1,11 @@
 from PIL import Image
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
 
-@dataclass
-class Defect:
+from pydantic import BaseModel, Field
+
+class Defect(BaseModel):
     defect_id: int
-    confidence: float
+    confidence: float = Field(ge=0, le=1)
     bbox: tuple[int, int, int, int]
 
 class ModelInterface(ABC):

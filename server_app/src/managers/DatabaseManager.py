@@ -1,4 +1,5 @@
 import asyncpg
+from typing import Any
 
 class DatabaseManager:
     def __init__(
@@ -59,7 +60,7 @@ class DatabaseManager:
         # сделать запрос к базе данных и проверить существование модели на соответствующую категорию
         pass
 
-    async def get_model_by_category(self, category_id: int) -> dict:
+    async def get_model_by_category(self, category_id: int) -> dict[str, Any]:
         """
         Получает модель по category_id из базы данных
         """
@@ -68,11 +69,20 @@ class DatabaseManager:
         # сформировать словарь с информацией о модели и вернуть его
         pass
 
-    async def get_categories_by_parent(self, parent_category_id: int) -> dict:
+    async def get_categories_by_parent(self, parent_category_id: int | None) -> dict[int, str]:
         """
         Получает категории по parent_category_id из базы данных
         """
         # сделать запрос к базе данных и получить категории по parent_category_id
 
         # сформировать словарь с информацией о категориях и вернуть его
+        pass
+
+    async def get_defect_names_by_id(self, defects_id: list[int]) -> dict[int, str]:
+        """
+        Получает названия дефектов по их id из базы данных
+        """
+        # сделать запрос
+
+        # сформировать словарь
         pass

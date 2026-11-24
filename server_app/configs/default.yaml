@@ -1,0 +1,20 @@
+database_manager:
+  host: "localhost"
+  port: 5432
+  database_name: "defect_vision"
+  user: "postgres"
+  password: "password"
+  min_pool_size: 1
+  max_pool_size: 5
+
+model_manager:
+  sleep_time: 300
+  wait_time: 180
+
+inference_scheduler:
+  max_requests: 20
+
+request_validator:
+  min_image_side: 32
+  max_image_side: 8192
+  max_image_pixels: 25000000
