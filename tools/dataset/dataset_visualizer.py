@@ -2,12 +2,14 @@ from pathlib import Path
 
 import numpy as np
 import matplotlib.pyplot as plt
+from math import ceil
 
 from PIL import Image
 from matplotlib.figure import Figure
 from matplotlib.colors import  to_rgb
 from matplotlib.patches import Rectangle
 from matplotlib.axes import Axes
+from matplotlib.patches import Patch
 
 from .validator import validator
 from .targets.image import image
@@ -53,15 +55,39 @@ class dataset_visualizer:
             for class_id, color in zip(sorted(classes), COLORS)
         }
 
-    def get_legend(self) -> dict[int, tuple[float, float, float]]:
+    def get_legend(
+        self
+    ) -> tuple[dict[int, tuple[float, float, float]], Figure]:
         """
-        Возвращает соответствие классов дефектов и цветов.
+        Возвращает соответствие классов дефектов и цветов
+        и визуализацию легенды.
 
-        Ключ – идентификатор класса.
+        Ключ словаря – идентификатор класса.
         Значение – цвет в формате RGB с компонентами от 0 до 1.
         """
 
-        return self.class_colors.copy()
+        handles = [
+            Patch(color=color, label=f'Class {class_id}')
+            for class_id, color in self.class_colors.items()
+        ]
+
+        ncol = max(1, min(len(handles), 5))
+        nrows = max(1, ceil(len(handles) / ncol))
+
+        fig, ax = plt.subplots(figsize=(ncol * 2, nrows * 0.6))
+
+        if handles:
+            ax.legend(
+                handles=handles,
+                loc='center',
+                ncol=ncol,
+                frameon=False
+            )
+
+        ax.axis('off')
+        fig.tight_layout()
+
+        return self.class_colors.copy(), fig
 
     @staticmethod
     def visualize_image(

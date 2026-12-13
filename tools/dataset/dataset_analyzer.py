@@ -9,7 +9,7 @@ from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 
 
-class DatasetAnalyzer:
+class dataset_analyzer:
     @staticmethod
     def meta_analyze(
         ds: dataset

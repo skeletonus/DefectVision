@@ -7,7 +7,8 @@ from .targets.image import image
 from pathlib import Path
 import pandas as pd
 import numpy as np
-from PIL import Image, UnidentifiedImageError, DecompressionBombError
+from PIL import Image, UnidentifiedImageError
+from PIL.Image import DecompressionBombError
 
 from .validator import validator
 
