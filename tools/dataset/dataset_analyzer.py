@@ -177,7 +177,7 @@ class dataset_analyzer:
 
         statistics = dict(sorted(counts.items()))
 
-        fig = DatasetAnalyzer._bar_plot(
+        fig = dataset_analyzer._bar_plot(
             statistics,
             'Defect class distribution',
             'Class ID',
@@ -217,7 +217,7 @@ class dataset_analyzer:
 
         statistics = dict(sorted(counts.items()))
 
-        fig = DatasetAnalyzer._bar_plot(
+        fig = dataset_analyzer._bar_plot(
             statistics,
             'Image distribution by class',
             'Class ID',
@@ -257,7 +257,7 @@ class dataset_analyzer:
 
         statistics = dict(sorted(counts.items()))
 
-        fig = DatasetAnalyzer._bar_plot(
+        fig = dataset_analyzer._bar_plot(
             statistics,
             'Number of classes per image',
             'Number of classes',
@@ -285,7 +285,7 @@ class dataset_analyzer:
         """
         validator.validate_object(ds, dataset)
 
-        classes = sorted(DatasetAnalyzer.get_defect_classes(ds))
+        classes = sorted(dataset_analyzer.get_defect_classes(ds))
 
         matrix = pd.DataFrame(
             0,
