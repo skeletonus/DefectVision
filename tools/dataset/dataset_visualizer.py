@@ -11,7 +11,7 @@ from matplotlib.patches import Rectangle
 from matplotlib.axes import Axes
 from matplotlib.patches import Patch
 
-from .validator import validator
+from ..validator import validator
 from .targets.image import image
 from .targets.bbox import bbox
 from .targets.polygon import polygon

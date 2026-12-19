@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, UnidentifiedImageError
 from PIL.Image import DecompressionBombError
 
-from .validator import validator
+from ..validator import validator
 
 CLASSIFICATION = "classification"
 DETECTION = "detection"

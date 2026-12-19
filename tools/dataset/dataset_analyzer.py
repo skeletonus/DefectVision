@@ -1,5 +1,5 @@
 from .dataset import dataset, CLS, BBOX, POLYGON, RLE
-from .validator import validator
+from ..validator import validator
 
 from collections import Counter
 import pandas as pd

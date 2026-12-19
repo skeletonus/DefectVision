@@ -2,7 +2,9 @@ from pathlib import Path
 from PIL import Image, UnidentifiedImageError
 from PIL.Image import DecompressionBombError
 
-from ..validator import validator
+import numpy as np
+
+from ...validator import validator
 
 IMAGE_FORMATS = {
     '.jpg': 'JPEG',
@@ -20,7 +22,6 @@ class image:
         images_dir = validator.validate_dir(images_dir)
         self.path = self._validate_image(path, images_dir)
 
-    @staticmethod
     @staticmethod
     def _validate_image(
         path: Path | str,
@@ -56,3 +57,12 @@ class image:
         
         with Image.open(images_dir / self.path) as img:
             return (img.height, img.width), img.getbands()
+
+    def load(self, images_dir: Path | str) -> np.ndarray:
+        validator.validate_dir(images_dir)
+
+        path = Path(images_dir) / self.path
+        validator.validate_file(path)
+
+        with Image.open(path) as img:
+            return np.array(img)

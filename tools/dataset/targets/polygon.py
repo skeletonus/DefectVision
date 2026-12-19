@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ..validator import validator
+from ...validator import validator
 
 import cv2
 import numpy as np
