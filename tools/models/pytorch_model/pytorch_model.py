@@ -243,7 +243,9 @@ class torch_model(
         restore_best_weights: bool,
         max_grad_norm: float | None,
         accumulation_steps: int,
-        amp: bool
+        amp: bool,
+        checkpoint_path: Path | str | None,
+        checkpoint_interval: int,
     ) -> tuple[str, str, str, dict[str, Metric] | None]:
 
         # Основные параметры
@@ -392,7 +394,19 @@ class torch_model(
             if not torch.cuda.is_available():
                 raise ValueError("CUDA is not available")
 
+        # Checkpoints
+        if checkpoint_path is not None:
+            validator.validate_file(
+                checkpoint_path,
+                valid_formats=WEIGHTS_FORMATS,
+                must_exists=False
+            )
+
+            validator.validate_int(checkpoint_interval, ge=1)
+
         return scheduler_step, monitor, mode, metrics
+
+
 
     def _validate_loss(
         self,
@@ -574,7 +588,9 @@ class torch_model(
         amp: bool,
         scaler: torch.amp.GradScaler,
         history: training_history,
-        state: dict
+        state: dict,
+        checkpoint_path: Path | str | None,
+        checkpoint_interval: int,
     ) -> bool:
 
         # Подготовка к обучению за эпоху
@@ -643,8 +659,10 @@ class torch_model(
         if is_best:
             state["best_score"] = score
 
-            if restore_best_weights:
-                state["best_weights"] = deepcopy(self.model.state_dict())
+            if restore_best_weights or checkpoint_path is not None:
+                state["best_weights"] = deepcopy(
+                    self.model.state_dict()
+                )
 
         # Проверка значительного улучшения
         improved = (
@@ -664,6 +682,14 @@ class torch_model(
         history.add_epoch(epoch, values)
 
         print(f"Epoch {epoch}/{epochs}: {monitor}={score:.6f}")
+
+        # Чекпоинт весов
+        if (
+            checkpoint_path is not None
+            and epoch % checkpoint_interval == 0
+            and state["best_weights"] is not None
+        ):
+            torch.save(state["best_weights"], checkpoint_path)
 
         # Проверка условия ранней остановки
         if (
@@ -695,7 +721,9 @@ class torch_model(
         restore_best_weights: bool = True,
         max_grad_norm: float | None = None,
         accumulation_steps: int = 1,
-        amp: bool = False
+        amp: bool = False,
+        checkpoint_path: Path | str | None = None,
+        checkpoint_interval: int = 1,
     ) -> training_history:
         
         scheduler_step, monitor, mode, metrics = self._validate_train_params(
@@ -761,12 +789,18 @@ class torch_model(
                 amp=amp,
                 scaler=scaler,
                 history=history,
-                state=state
+                state=state,
+                checkpoint_path=checkpoint_path,
+                checkpoint_interval=checkpoint_interval
             )
 
             if should_stop:
                 break
 
+        # Сохранение по чекпоинтам
+        if checkpoint_path is not None and state["best_weights"] is not None:
+            torch.save(state["best_weights"], checkpoint_path)
+    
         # Восстановление лучших весов
         if restore_best_weights and state["best_weights"] is not None:
             self.model.load_state_dict(state["best_weights"])
