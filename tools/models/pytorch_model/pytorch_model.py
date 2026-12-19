@@ -66,7 +66,7 @@ class torch_model(
 
     def to_device(self, data):
             if isinstance(data, torch.Tensor):
-                return data.to(self.device)
+                return data.to(self.device,  non_blocking=True)
 
             if isinstance(data, list):
                 return [self.to_device(item) for item in data]
