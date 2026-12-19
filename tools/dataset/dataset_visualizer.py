@@ -175,6 +175,11 @@ class dataset_visualizer:
 
                     else:
                         raise ValueError('Unsupported annotation type')
+                elif isinstance(annotations, mask):
+                    if annotations.get_shape() != picture_shape:
+                        raise ValueError('Mask shape mismatch')
+
+                    self._draw_mask(ax, annotations, color)
 
                 else:
                     raise ValueError('Unsupported annotation type')
