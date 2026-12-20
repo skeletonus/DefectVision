@@ -6,6 +6,7 @@ import asyncio
 
 from ..managers.database_manager import database_manager
 
+
 class request_validator:
     def __init__(
             self, 
@@ -41,7 +42,7 @@ class request_validator:
         Валидирует переданный image
         """
         # проверяем UploadFile
-        if image.content_type not in ("image/jpeg", "image/png"):
+        if image.content_type not in ("image/jpeg", "image/png", "image/mpo"):
             raise ValueError("Unsupported image type")
 
         if image.size is None:
@@ -66,8 +67,8 @@ class request_validator:
         # Преобразуем в Image и проверяем его
         try:
             with Image.open(BytesIO(image_bytes)) as img:
-                if img.format not in ('PNG', 'JPEG'):
-                    raise ValueError("Unsupported image type")
+                if img.format not in ('PNG', 'JPEG', 'MPO'):
+                    raise ValueError(f"Unsupported image type: {img.format}")
 
                 for side in img.size:
                     if (not self.min_image_side <= side <= self.max_image_side):

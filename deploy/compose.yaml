@@ -1,0 +1,59 @@
+services:
+  database:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: defect_vision
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    ports:
+      - "${DB_BIND_HOST:-127.0.0.1}:${DB_EXTERNAL_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d defect_vision"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  server:
+    build:
+      context: ../server_app
+      dockerfile: ../deploy/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://127.0.0.1:5500,http://localhost:5500}"
+      PGHOST: ${DB_HOST:-database}
+      PGPORT: "${DB_PORT:-5432}"
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+    ports:
+      - "${API_BIND_HOST:-127.0.0.1}:8000:8000"
+    volumes:
+      - ../server_app/configs:/app/configs:ro
+      - ../storage/models:/app/storage/models:ro
+      - ../storage/datasets:/app/storage/datasets:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND_HOST:-0.0.0.0}:${WEB_PORT:-5500}:80"
+    environment:
+      API_UPSTREAM: "${API_UPSTREAM:-server:8000}"
+    volumes:
+      - ../client_apps/web:/usr/share/nginx/html:ro
+      - ./web.conf.template:/etc/nginx/templates/default.conf.template:ro
+
+volumes:
+  postgres_data:

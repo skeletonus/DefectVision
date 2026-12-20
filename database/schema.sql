@@ -268,4 +268,7 @@ VALUES ('cls'), ('bbox'), ('polygon'), ('rle');
 INSERT INTO experiments.split_types (name)
 VALUES ('train'), ('test'), ('val');
 
+INSERT INTO inference.model_architectures (name)
+VALUES ('unet');
+
 COMMIT;

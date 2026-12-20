@@ -1,10 +1,12 @@
 from pathlib import Path
+import os
 
 from fastapi import (
     FastAPI,
     Form, File, UploadFile, 
     HTTPException, status
 )
+from fastapi.middleware.cors import CORSMiddleware
 
 from contextlib import asynccontextmanager
 import asyncio
@@ -98,6 +100,13 @@ async def lifespan(_app: FastAPI):
             await dm.disconnect()
 
 app = FastAPI(lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.environ["CORS_ORIGINS"].split(","),
+    allow_methods=["POST"],
+    allow_headers=["Content-Type"],
+)
 
 @app.post("/detect", response_model=detect_response)
 async def detect(

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style/index.css">
+    <title>Document</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="header__container">
+            <a href="/" class="header__logo">
+                <span class="header__logo-text">DefectVision</span>
+            </a>
+
+            <span class="header__caption">СИСТЕМА ДИАГНОСТИКИ / 01</span>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero__container">
+            <div class="hero__content">
+                <span class="hero__caption">
+                    КОМПЬЮТЕРНОЕ ЗРЕНИЕ ДЛЯ КОНТРОЛЯ КАЧЕСТВА
+                </span>
+
+                <h1 class="hero__title">
+                    КОНТРОЛЬ<br>
+                    ДЕФЕКТОВ
+                </h1>
+
+                <p class="hero__description">
+                    Загрузите фото или сделайте снимок.<br>
+                    ИИ отметит дефекты прямо на изображении.
+                </p>
+
+                <a href="#inspection" class="hero__link">
+                    <span class="hero__arrow">↓</span>
+                    К ПРОВЕРКЕ
+                </a>
+            </div>
+
+            <div class="hero__visual">
+                <img src="./assets/hero.png"
+                    alt="Металлическая деталь"
+                    class="hero__image">
+            </div>
+        </div>
+    </section>
+
+    <section class="inspection" id="inspection">
+        <div class="inspection__container">
+
+            <div class="inspection__header">
+                <h2 class="inspection__title">
+                    <span class="inspection__number">01 /</span>
+                    Новая проверка
+                </h2>
+
+                <span class="inspection__caption">
+                    МАТЕРИАЛ → СНИМОК → АНАЛИЗ
+                </span>
+            </div>
+
+            <form class="inspection__form">
+                <div class="inspection__content">
+
+                    <div class="materials">
+                        <h3 class="materials__title">
+                            <span>01</span>
+                            Материал поверхности
+                        </h3>
+
+                        <div class="materials__list">
+                        </div>
+                    </div>
+
+                    <div class="upload">
+                        <h3 class="upload__title">
+                            <span>02</span>
+                            Снимок поверхности
+                        </h3>
+
+                        <div class="upload__dropzone">
+                            <p class="upload__description">
+                                Перетащите фото сюда
+                            </p>
+
+                            <span class="upload__formats">
+                                JPG, PNG, JPEG / До 50 МБ
+                            </span>
+
+                            <div class="upload__actions">
+                                <label class="upload__file-button">
+                                    Выбрать файл
+                                    <input type="file" name="image"
+                                        accept="image/jpeg,image/png" hidden>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="inspection__footer">
+                    <span class="inspection__status">
+                        Добавьте снимок, чтобы отправить его на анализ.
+                    </span>
+
+                    <button type="submit" class="inspection__submit" disabled>
+                        →
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </section>
+
+    <section class="result" id="result">
+        <div class="result__container">
+
+            <div class="result__header">
+                <h2 class="result__title">
+                    <span class="result__number">02 /</span>
+                    Результат анализа
+                </h2>
+
+                <span class="result__caption">
+                    РЕЗУЛЬТАТ / ДЕФЕКТЫ
+                </span>
+            </div>
+
+            <div class="result__content" hidden>
+
+                <div class="result__viewer">
+                    <div class="result__toolbar">
+
+
+                        <div class="result__tabs">
+                            <button type="button" class="result__tab" data-view="original">
+                                Исходник
+                            </button>
+
+                            <button type="button" class="result__tab result__tab--active" data-view="marked">
+                                Разметка
+                            </button>
+                        </div>
+                    </div>
+
+                    <img src="./assets/result.png"
+                        alt="Поверхность с выделенным дефектом"
+                        class="result__image">
+
+                    <div class="result__legend">
+                        ОБЛАСТЬ ДЕФЕКТА
+                    </div>
+                </div>
+
+                <div class="diagnosis">
+                    <div class="diagnosis__header">
+                        <span>Заключение ИИ</span>
+                        <span class="diagnosis__count">1 дефект</span>
+                    </div>
+
+                    <div class="diagnosis__content">
+                    </div>
+
+                    <div class="diagnosis__recommendation">
+                        <span class="diagnosis__recommendation-title">
+                            Рекомендация
+                        </span>
+
+                        <p class="diagnosis__recommendation-text">
+                            Осмотрите отмеченный участок при боковом
+                            освещении. Разметка ИИ не заменяет ручной контроль.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>

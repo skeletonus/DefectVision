@@ -6,6 +6,7 @@ from ..targets import image_size, rle_result
 def multilabel_segmentation(outputs, transform_info, class_mapping, threshold=0.5):
     """Принимает логиты одного изображения в формате HWC."""
     probabilities = sigmoid(outputs)
+
     masks = threshold_mask(probabilities, threshold)
     masks = restore_mask(masks, transform_info)
 
