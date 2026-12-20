@@ -1,15 +1,15 @@
-from PIL import Image, UnidentifiedImageError, DecompressionBombError
+from PIL import Image, UnidentifiedImageError
 from io import BytesIO
 from fastapi import UploadFile
 
 import asyncio
 
-from managers.DatabaseManager import DatabaseManager
+from ..managers.database_manager import database_manager
 
-class RequestValidator:
+class request_validator:
     def __init__(
             self, 
-            database_manager: DatabaseManager,
+            database_manager: database_manager,
             max_image_size: int = 5 * 1024 * 1024,
             min_image_side: int = 32,
             max_image_side: int = 8192,
@@ -78,6 +78,6 @@ class RequestValidator:
 
                 return await asyncio.to_thread(img.convert, "RGB")
             
-        except (UnidentifiedImageError, OSError, DecompressionBombError) as e:
+        except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as e:
             raise ValueError("Invalid image") from e
         

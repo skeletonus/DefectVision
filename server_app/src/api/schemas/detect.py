@@ -1,7 +1,8 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
-from models.ModelInterface import Defect
+from ...models.targets import targets_result
 
-class DetectResponse(BaseModel):
-    defects: list[Defect]
+
+class detect_response(BaseModel):
+    result: targets_result
     defect_names: dict[int, str]

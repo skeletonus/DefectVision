@@ -2,18 +2,18 @@ from PIL import Image
 import asyncio
 from dataclasses import dataclass
 
-from managers.ModelManager import ModelManager
+from .model_manager import model_manager
 
 @dataclass
-class InferenceTask:
+class inference_task:
     category_id: int
     image: Image.Image
     future: asyncio.Future
 
-class InferenceScheduler:
+class inference_scheduler:
     def __init__(
             self, 
-            model_manager: ModelManager,
+            model_manager: model_manager,
             max_requests: int = 20
         ):
         self.max_requests = max_requests
@@ -29,7 +29,7 @@ class InferenceScheduler:
         # результат инференса будет записан в future
         future = asyncio.get_running_loop().create_future() 
         # добавляем задачу в очередь
-        self._queue.put_nowait(InferenceTask(category_id=category_id, image=image, future=future))
+        self._queue.put_nowait(inference_task(category_id=category_id, image=image, future=future))
 
         # ждем заполнения future результатом инференса и возвращаем его
         return await future
@@ -60,9 +60,9 @@ class InferenceScheduler:
 
                 if not task.future.done():
                     # записываем результат инференса в future
-                    task.future.set_result(result)
+                    task.future.set_result((result, model.defect_names))
 
-            except asyncio.CancelledError as e:
+            except asyncio.CancelledError:
                 # если сервер завершил работу, то возвращаем информацию об этом
                 if not task.future.done():
                     task.future.cancel()
@@ -76,6 +76,7 @@ class InferenceScheduler:
                 try:
                     # если модель была успешно получена, устанавливаем ее неактивной
                     if model_acquired:
+                        del model
                         self.model_manager.set_model_not_active(task.category_id)
                 finally:
                     # отмечаем задачу как выполненную в очереди

@@ -5,21 +5,22 @@ from typing import Any
 
 import yaml
 
-class ConfigManager:
+class config_manager:
     def __init__(
             self, 
             default_path: Path | None = None,
             local_path: Path | None = None
         ):
-        self.default = None
-        self.local = None
+        self.default = {}
+        self.local = {}
 
         if default_path is not None:
             with open(default_path, 'r', encoding='utf-8') as c:
-                self.default = yaml.safe_load(c)
-        if local_path is not None:
+                self.default = yaml.safe_load(c) or {}
+
+        if local_path is not None and local_path.is_file():
             with open(local_path, 'r', encoding='utf-8') as c:
-                self.local = yaml.safe_load(c)
+                self.local = yaml.safe_load(c) or {}
 
     def _validate_config(
             self, 

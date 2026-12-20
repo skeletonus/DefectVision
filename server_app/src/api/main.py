@@ -9,21 +9,14 @@ from fastapi import (
 from contextlib import asynccontextmanager
 import asyncio
 
-from managers.ConfigManager import ConfigManager
-from managers.DatabaseManager import DatabaseManager
-from managers.ModelManager import ModelManager
-from managers.InferenceScheduler import InferenceScheduler
+from ..managers.config_manager import config_manager
+from ..managers.database_manager import database_manager
+from ..managers.model_manager import model_manager
+from ..managers.inference_scheduler import inference_scheduler
 
-from api.RequestValidator import RequestValidator
-
-from api.schemas.categories import (
-    CategoriesRequest,
-    CategoriesResponse
-)
-
-from api.schemas.detect import (
-    DetectResponse
-)
+from .request_validator import request_validator
+from .schemas.categories import categories_request, categories_response
+from .schemas.detect import detect_response
 
 # пути к конфигам
 config_dir = Path(__file__).resolve().parents[2] / 'configs'
@@ -32,35 +25,35 @@ default_config_path = config_dir / 'default.yaml'
 local_config_path = config_dir / 'local.yaml'
 
 # объект менеджера конфигов
-cm = ConfigManager(
+cm = config_manager(
     default_path=default_config_path,
     local_path=local_config_path
 )
 
 # объекты менеджеров
-database_manager = cm.create_object_by_config(
-    cls=DatabaseManager,
+dm = cm.create_object_by_config(
+    cls=database_manager,
     default=cm.default['database_manager'],
-    local=cm.local['database_manager']
+    local=cm.local.get('database_manager', {})
 )
-model_manager = cm.create_object_by_config(
-    cls=ModelManager,
+mm = cm.create_object_by_config(
+    cls=model_manager,
     default=cm.default['model_manager'],
-    local=cm.local['model_manager'],
-    database_manager=database_manager
+    local=cm.local.get('model_manager', {}),
+    database_manager=dm
 )
-inference_scheduler = cm.create_object_by_config(
-    cls=InferenceScheduler,
+ins = cm.create_object_by_config(
+    cls=inference_scheduler,
     default=cm.default['inference_scheduler'],
-    local=cm.local['inference_scheduler'],
-    model_manager=model_manager
+    local=cm.local.get('inference_scheduler', {}),
+    model_manager=mm
 )
 # валидатор
-request_validator = cm.create_object_by_config(
-    cls=RequestValidator,
+rv = cm.create_object_by_config(
+    cls=request_validator,
     default=cm.default['request_validator'],
-    local=cm.local['request_validator'],
-    database_manager=database_manager
+    local=cm.local.get('request_validator', {}),
+    database_manager=dm
 )
 
 @asynccontextmanager
@@ -72,17 +65,17 @@ async def lifespan(_app: FastAPI):
         После работы: остановка воркеров
     """
     # подключаемся к БД
-    await database_manager.connect()
+    await dm.connect()
 
     workers = []
 
     try:
         # запускаем воркеры
         workers.append(
-             asyncio.create_task(inference_scheduler._worker())
+             asyncio.create_task(ins._worker())
         )
         workers.append(
-            asyncio.create_task(model_manager._worker())
+            asyncio.create_task(mm._worker())
         )
 
         yield
@@ -99,14 +92,14 @@ async def lifespan(_app: FastAPI):
             )
 
             # завершаем задачи
-            inference_scheduler.cancel_tasks()
+            ins.cancel_tasks()
         finally:
             # разрываем соедиенеие с БД
-            await database_manager.disconnect()
+            await dm.disconnect()
 
 app = FastAPI(lifespan=lifespan)
 
-@app.post("/detect", response_model=DetectResponse)
+@app.post("/detect", response_model=detect_response)
 async def detect(
     category_id: int = Form(ge=1),
     image: UploadFile = File()
@@ -116,8 +109,8 @@ async def detect(
     """
 
     try:
-        await request_validator.validate_category_exists(category_id)
-        await request_validator.validate_model_by_category_exists(category_id)
+        await rv.validate_category_exists(category_id)
+        await rv.validate_model_by_category_exists(category_id)
     except ValueError as e:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, 
@@ -125,46 +118,47 @@ async def detect(
             )
 
     try:
-        image = await request_validator.validate_perform_image(image)
+        image = await rv.validate_perform_image(image)
     except ValueError as e:
          raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST, 
                     detail=str(e)
                 )
-    try: 
-        defects = await inference_scheduler.add_task(category_id, image)
+    try:
+        result, defect_names = await ins.add_task(
+            category_id, image
+        )
     except asyncio.QueueFull:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Inference queue is full"
         )
 
-    defects_id = [defect.defect_id for defect in defects]
-
-    defect_names = await database_manager.get_defect_names_by_id(defects_id)
-
-    return DetectResponse(
-        defects=defects, 
-        defect_names=defect_names
+    return detect_response(
+        result=result,
+        defect_names={
+            defect_id: defect_names[defect_id]
+            for defect_id in result.targets
+        }
     )
 
     
-@app.post("/categories", response_model = CategoriesResponse)
-async def get_categories_child(request: CategoriesRequest):
+@app.post("/categories", response_model = categories_response)
+async def get_categories_child(request: categories_request):
     """
     Возвращает дочерние категории переданной категории
     """
-    parent_category_id = request.parentcategory_id
+    parent_category_id = request.parent_category_id
 
     if parent_category_id is not None:
         try:
-            await request_validator.validate_category_exists(parent_category_id)
+            await rv.validate_category_exists(parent_category_id)
         except ValueError as e:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND, 
                     detail=str(e)
                 )
 
-    categories = await database_manager.get_categories_by_parent(parent_category_id)
+    categories = await dm.get_categories_by_parent(parent_category_id)
 
-    return CategoriesResponse(categories)
+    return categories_response(categories)
