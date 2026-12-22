@@ -65,7 +65,7 @@ public class database_tester implements component_tester {
                     """);
 
                 statement.executeUpdate("""
-                    INSERT INTO inference.defect_types (id, name)
+                    INSERT INTO common.defect_types (id, name)
                     VALUES (-1, 'Тестовый дефект')
                     """);
 
@@ -93,7 +93,7 @@ public class database_tester implements component_tester {
                     },
                     // UNIQUE
                     {
-                        "INSERT INTO inference.defect_types (id, name) VALUES (-2, 'Тестовый дефект')",
+                        "INSERT INTO common.defect_types (id, name) VALUES (-2, 'Тестовый дефект')",
                         "23505"
                     }
                 };
